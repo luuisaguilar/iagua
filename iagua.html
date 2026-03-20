@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a0f0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>iAgua</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080d0a;
+  --bg2:#0d1410;
+  --bg3:#111a14;
+  --bg4:#16201a;
+  --bg5:#1c2a22;
+  --em:#22c55e;
+  --em2:#16a34a;
+  --em3:#15803d;
+  --em-dim:#22c55e20;
+  --em-glow:#22c55e40;
+  --text:#e8f0ea;
+  --text2:#9ab0a0;
+  --text3:#5a7060;
+  --border:#1e2e24;
+  --border2:#243326;
+  --blue:#38bdf8;
+  --blue-dim:#38bdf820;
+  --amber:#fbbf24;
+  --amber-dim:#fbbf2420;
+  --red:#f87171;
+  --red-dim:#f8717120;
+  --r:10px;
+  --r2:14px;
+  --r3:18px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.5;overflow:hidden}
+#app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;padding:0 0 1rem;transition:transform .3s}
+.sidebar-logo{padding:1.5rem 1.25rem 1rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.logo-mark{width:32px;height:32px;background:var(--em);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:18px;height:18px;fill:none;stroke:#080d0a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.logo-text{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text);letter-spacing:-0.5px}
+.logo-text span{color:var(--em)}
+.sidebar-nav{padding:.75rem .75rem;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:.6rem .75rem;border-radius:var(--r);cursor:pointer;color:var(--text2);font-size:14px;font-weight:400;transition:all .15s;margin-bottom:2px;user-select:none}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.nav-item:hover{background:var(--bg4);color:var(--text)}
+.nav-item.active{background:var(--em-dim);color:var(--em);font-weight:500}
+.nav-item.active svg{opacity:1}
+.sidebar-bottom{padding:.75rem .75rem 0;border-top:1px solid var(--border);margin-top:.5rem}
+.conn-pill{display:flex;align-items:center;gap:8px;padding:.5rem .75rem;border-radius:var(--r);background:var(--bg3);font-size:12px;color:var(--text2)}
+.conn-dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;transition:background .3s}
+.conn-dot.on{background:var(--em);box-shadow:0 0 6px var(--em)}
+.conn-label{flex:1}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:.875rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.topbar-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.sync-time{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+.btn-icon{width:32px;height:32px;border-radius:8px;background:var(--bg4);border:1px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all .15s}
+.btn-icon:hover{background:var(--bg5);color:var(--text)}
+.btn-icon svg{width:15px;height:15px}
+.content{flex:1;overflow-y:auto;padding:1.5rem;scroll-behavior:smooth}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-track{background:transparent}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* DEMO BANNER */
+.demo-banner{background:linear-gradient(135deg,#1a1500,#201a00);border:1px solid var(--amber);border-radius:var(--r);padding:.625rem 1rem;display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;font-size:13px;color:var(--amber)}
+.demo-banner svg{width:14px;height:14px;flex-shrink:0}
+.demo-banner-close{margin-left:auto;cursor:pointer;opacity:.6;transition:opacity .15s}
+.demo-banner-close:hover{opacity:1}
+
+/* SUMMARY BAR */
+.summary-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.25rem}
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:.875rem 1rem}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem;font-family:'DM Mono',monospace}
+.stat-value{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--text);line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:.25rem}
+.stat-bar{height:3px;background:var(--bg5);border-radius:2px;margin-top:.5rem;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:2px;transition:width .5s ease}
+
+/* ZONE GRID */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem}
+.section-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+.btn-add{display:flex;align-items:center;gap:6px;padding:.4rem .875rem;border-radius:var(--r);background:var(--em-dim);border:1px solid var(--em3);color:var(--em);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn-add:hover{background:var(--em-glow)}
+.btn-add svg{width:13px;height:13px}
+.zone-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.875rem}
+
+/* ZONE CARD */
+.zone-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:1.125rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.zone-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:var(--r2) var(--r2) 0 0;background:var(--border2);transition:background .3s}
+.zone-card.active-riego::before{background:var(--em)}
+.zone-card.active-prog::before{background:var(--blue)}
+.zone-card:hover{border-color:var(--border2);background:var(--bg4)}
+.zone-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.875rem}
+.zone-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:var(--text)}
+.zone-updated{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px}
+.zone-card-mid{display:flex;align-items:center;gap:1rem;margin-bottom:.875rem}
+.gauge-wrap{position:relative;width:64px;height:64px;flex-shrink:0}
+.gauge-wrap svg{width:64px;height:64px;transform:rotate(-90deg)}
+.gauge-bg{fill:none;stroke:var(--bg5);stroke-width:6}
+.gauge-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1),stroke .3s}
+.gauge-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Syne',sans-serif;font-size:14px;font-weight:700;line-height:1}
+.zone-info{flex:1}
+.zone-schedule{font-size:11px;color:var(--text3);margin-top:3px}
+.zone-schedule span{color:var(--text2)}
+.zone-card-bot{display:flex;align-items:center;justify-content:space-between}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:.25rem .6rem;border-radius:6px;font-size:11px;font-weight:500;font-family:'DM Mono',monospace}
+.status-badge.riego{background:#052010;color:var(--em);border:1px solid var(--em3)}
+.status-badge.prog{background:#051020;color:var(--blue);border:1px solid #1d4ed8}
+.status-badge.inactivo{background:var(--bg5);color:var(--text3);border:1px solid var(--border)}
+.status-dot{width:5px;height:5px;border-radius:50%}
+.status-badge.riego .status-dot{background:var(--em);box-shadow:0 0 4px var(--em)}
+.status-badge.prog .status-dot{background:var(--blue)}
+.status-badge.inactivo .status-dot{background:var(--text3)}
+.toggle-wrap{display:flex;align-items:center;gap:6px}
+.toggle{position:relative;width:36px;height:20px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--bg5);border-radius:10px;transition:.2s;border:1px solid var(--border2)}
+.toggle-slider::before{content:'';position:absolute;height:14px;width:14px;left:2px;bottom:2px;background:var(--text3);border-radius:50%;transition:.2s}
+.toggle input:checked + .toggle-slider{background:var(--em2);border-color:var(--em)}
+.toggle input:checked + .toggle-slider::before{transform:translateX(16px);background:#fff}
+
+/* SIM CARD in summary */
+.sim-summary{display:flex;flex-direction:column;justify-content:space-between}
+.sim-usage-bar{height:4px;background:var(--bg5);border-radius:2px;margin:.4rem 0 .25rem;overflow:hidden}
+.sim-bar-fill{height:100%;border-radius:2px;transition:width .5s ease}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+
+/* HISTORY */
+.filter-bar{display:flex;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.filter-select{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:.4rem .75rem;border-radius:var(--r);font-size:13px;font-family:'Inter',sans-serif;outline:none;cursor:pointer}
+.filter-select:focus{border-color:var(--em3)}
+.event-list{display:flex;flex-direction:column;gap:.5rem}
+.event-row{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:.875rem 1rem;display:flex;align-items:center;gap:1rem;transition:border-color .15s}
+.event-row:hover{border-color:var(--border2)}
+.event-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.event-icon.manual{background:#052010;color:var(--em)}
+.event-icon.sched{background:#051020;color:var(--blue)}
+.event-icon.auto{background:#150a20;color:#a78bfa}
+.event-icon svg{width:16px;height:16px}
+.event-main{flex:1}
+.event-title{font-size:14px;font-weight:500;color:var(--text)}
+.event-meta{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px}
+.event-stats{text-align:right}
+.event-duration{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:var(--text)}
+.event-vol{font-size:11px;color:var(--text3);margin-top:2px}
+.event-trigger{font-size:11px;padding:.15rem .5rem;border-radius:5px}
+.event-trigger.manual{background:#052010;color:var(--em)}
+.event-trigger.sched{background:#051020;color:var(--blue)}
+.event-trigger.auto{background:#150a20;color:#a78bfa}
+
+/* SETTINGS */
+.settings-section{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:1rem;overflow:hidden}
+.settings-header{padding:.875rem 1.125rem;border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+.settings-body{padding:.75rem 1.125rem}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-label{font-size:14px;color:var(--text)}
+.settings-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.settings-input{background:var(--bg4);border:1px solid var(--border2);color:var(--text);padding:.45rem .75rem;border-radius:var(--r);font-size:13px;font-family:'Inter',sans-serif;outline:none;width:200px;transition:border-color .15s}
+.settings-input:focus{border-color:var(--em3)}
+.settings-input.pw{font-family:'DM Mono',monospace;letter-spacing:2px}
+.btn-primary{background:var(--em2);color:#fff;border:none;padding:.5rem 1.25rem;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif}
+.btn-primary:hover{background:var(--em)}
+.btn-secondary{background:var(--bg4);color:var(--text2);border:1px solid var(--border2);padding:.5rem 1.25rem;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif}
+.btn-secondary:hover{background:var(--bg5);color:var(--text)}
+.btn-danger{background:#1a0505;color:var(--red);border:1px solid #5a1010;padding:.5rem 1.25rem;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif}
+.notif-toggle{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border)}
+.notif-toggle:last-child{border-bottom:none}
+.notif-label{font-size:14px;color:var(--text)}
+.notif-sub{font-size:12px;color:var(--text3)}
+.conn-log{background:var(--bg2);border-radius:var(--r);padding:.625rem .875rem;font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);max-height:120px;overflow-y:auto;margin-top:.75rem}
+.conn-log-entry{padding:.2rem 0;border-bottom:1px solid var(--border)}
+.conn-log-entry:last-child{border-bottom:none}
+.conn-log-entry.ok{color:var(--em)}
+.conn-log-entry.err{color:var(--red)}
+.conn-log-entry.info{color:var(--text3)}
+.sim-full-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:.75rem 0}
+.sim-stat{background:var(--bg2);border-radius:var(--r);padding:.625rem .875rem;text-align:center}
+.sim-stat-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text)}
+.sim-stat-lbl{font-size:11px;color:var(--text3);margin-top:2px}
+.chart-wrap{background:var(--bg2);border-radius:var(--r);padding:.875rem;margin:.75rem 0}
+.chart-title{font-size:12px;color:var(--text3);margin-bottom:.75rem;font-family:'DM Mono',monospace}
+
+/* DRAWER */
+.drawer-overlay{position:fixed;inset:0;background:#00000080;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-overlay.open{opacity:1;pointer-events:all}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100vw;background:var(--bg2);border-left:1px solid var(--border);z-index:101;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.drawer-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;flex:1;color:var(--text)}
+.drawer-close{width:32px;height:32px;border-radius:8px;background:var(--bg4);border:1px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.drawer-body{padding:1.25rem 1.5rem;flex:1}
+.drawer-section{margin-bottom:1.5rem}
+.drawer-section-title{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-family:'DM Mono',monospace;margin-bottom:.75rem}
+.chart-canvas-wrap{background:var(--bg3);border-radius:var(--r);padding:1rem;margin-bottom:.875rem}
+.manual-btns{display:flex;gap:.75rem}
+.btn-on{background:var(--em-dim);color:var(--em);border:1px solid var(--em3);padding:.625rem 1.5rem;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;flex:1;transition:all .15s;font-family:'Inter',sans-serif}
+.btn-on:hover{background:var(--em-glow)}
+.btn-off{background:var(--red-dim);color:var(--red);border:1px solid #7a1f1f;padding:.625rem 1.5rem;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;flex:1;font-family:'Inter',sans-serif}
+.schedule-item{display:flex;align-items:center;justify-content:space-between;padding:.5rem .75rem;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);margin-bottom:.5rem}
+.sched-info{font-size:13px;color:var(--text)}
+.sched-sub{font-size:11px;color:var(--text3);margin-top:1px;font-family:'DM Mono',monospace}
+.btn-del{background:none;border:none;color:var(--text3);cursor:pointer;padding:.25rem;border-radius:5px;transition:color .15s}
+.btn-del:hover{color:var(--red)}
+.btn-del svg{width:14px;height:14px}
+.threshold-row{display:flex;align-items:center;gap:.75rem;padding:.625rem .875rem;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r)}
+.threshold-label{font-size:13px;color:var(--text2);flex:1}
+.threshold-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--em);min-width:40px;text-align:right}
+input[type=range]{-webkit-appearance:none;height:4px;border-radius:2px;background:var(--bg5);outline:none;flex:1}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--em);cursor:pointer}
+
+/* MOBILE */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom));z-index:50}
+.mobile-nav-items{display:flex;justify-content:space-around}
+.mobile-nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:.4rem .75rem;border-radius:var(--r);cursor:pointer;color:var(--text3);font-size:10px;transition:color .15s;min-width:60px}
+.mobile-nav-item svg{width:20px;height:20px}
+.mobile-nav-item.active{color:var(--em)}
+.mobile-topbar{display:none;padding:.875rem 1rem;background:var(--bg2);border-bottom:1px solid var(--border);align-items:center;justify-content:space-between;flex-shrink:0}
+.mobile-topbar .logo-text{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text)}
+.mobile-topbar .logo-text span{color:var(--em)}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .mobile-nav{display:flex}
+  .mobile-topbar{display:flex}
+  .topbar{display:none}
+  .content{padding:1rem;padding-bottom:80px}
+  .summary-bar{grid-template-columns:repeat(2,1fr)}
+  .zone-grid{grid-template-columns:1fr}
+  .drawer{width:100vw}
+  .sim-full-stats{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:480px){
+  .summary-bar{grid-template-columns:1fr 1fr}
+  .settings-input{width:140px}
+}
+
+/* ANIMATIONS */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.pulse{animation:pulse 2s infinite}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .3s ease forwards}
+
+.tag{display:inline-flex;align-items:center;gap:4px;padding:.2rem .55rem;border-radius:6px;font-size:11px;font-weight:500}
+.tag.green{background:#052010;color:var(--em);border:1px solid var(--em3)}
+.tag.blue{background:#051020;color:var(--blue);border:1px solid #1d4ed8}
+.tag.gray{background:var(--bg5);color:var(--text3);border:1px solid var(--border)}
+.tag.amber{background:#150900;color:var(--amber);border:1px solid #78350f}
+.tag.red{background:#150505;color:var(--red);border:1px solid #7a1f1f}
+
+.divider{height:1px;background:var(--border);margin:.75rem 0}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SIDEBAR (desktop) -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/><path d="M12 6v2M12 16v2" stroke="#080d0a" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#080d0a"/></svg></div>
+    <span class="logo-text">i<span>Agua</span></span>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-item active" onclick="showPage('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('zonas',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 4 6 4 10c0 5 8 12 8 12s8-7 8-12c0-4-4-8-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+      Zonas
+    </div>
+    <div class="nav-item" onclick="showPage('historial',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Historial
+    </div>
+    <div class="nav-item" onclick="showPage('config',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Configuración
+    </div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="conn-pill">
+      <div class="conn-dot" id="sideConnDot"></div>
+      <span class="conn-label" id="sideConnLabel">Modo Demo</span>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <!-- Mobile top bar -->
+  <div class="mobile-topbar">
+    <span class="logo-text">i<span>Agua</span></span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="conn-pill" style="padding:.35rem .625rem">
+        <div class="conn-dot" id="mobileConnDot"></div>
+        <span style="font-size:11px" id="mobileConnLabel">Demo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop top bar -->
+  <div class="topbar">
+    <span class="topbar-title" id="topbarTitle">Dashboard</span>
+    <div class="topbar-right">
+      <span class="sync-time" id="syncTime">Última sync: --:--</span>
+      <div class="btn-icon" onclick="fakeSync()" title="Sincronizar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCROLLABLE CONTENT -->
+  <div class="content" id="mainContent">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div class="page active" id="page-dashboard">
+
+      <!-- Demo Banner -->
+      <div class="demo-banner" id="demoBanner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Modo Demo — Datos simulados. Configura el broker MQTT para datos en vivo.</span>
+        <span class="demo-banner-close" onclick="document.getElementById('demoBanner').style.display='none'">✕</span>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-bar" id="summaryBar">
+        <div class="stat-card">
+          <div class="stat-label">Zonas activas</div>
+          <div class="stat-value" id="statActive">2<span style="font-size:14px;color:var(--text3)">/4</span></div>
+          <div class="stat-sub">Regando ahora</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Humedad prom.</div>
+          <div class="stat-value" id="statHumedad">61<span style="font-size:14px;color:var(--text3)">%</span></div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="humBar" style="width:61%;background:var(--em)"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Clima hoy</div>
+          <div class="stat-value">28<span style="font-size:14px;color:var(--text3)">°C</span></div>
+          <div class="stat-sub" style="color:var(--blue)">☁ 10% lluvia</div>
+        </div>
+        <div class="stat-card sim-summary">
+          <div>
+            <div class="stat-label">SIM — Telcel</div>
+            <div class="stat-value">234<span style="font-size:14px;color:var(--text3)"> MB</span></div>
+          </div>
+          <div>
+            <div class="sim-usage-bar"><div class="sim-bar-fill" id="simBarDash" style="width:23%;background:var(--em)"></div></div>
+            <div class="stat-sub" id="simSubDash">790 MB restantes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone Grid -->
+      <div class="section-header">
+        <span class="section-title">Zonas de riego</span>
+        <div class="btn-add" onclick="alert('Función disponible en versión completa')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nueva zona
+        </div>
+      </div>
+
+      <div class="zone-grid" id="zoneGrid"></div>
+    </div>
+
+    <!-- ===== ZONAS PAGE ===== -->
+    <div class="page" id="page-zonas">
+      <div class="section-header" style="margin-bottom:1.25rem">
+        <span class="section-title">Todas las zonas</span>
+        <div class="btn-add" onclick="alert('Función disponible en versión completa')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nueva zona
+        </div>
+      </div>
+      <div class="zone-grid" id="zoneGrid2"></div>
+    </div>
+
+    <!-- ===== HISTORIAL PAGE ===== -->
+    <div class="page" id="page-historial">
+      <div class="filter-bar">
+        <select class="filter-select">
+          <option>Todas las zonas</option>
+          <option>Zona Norte</option>
+          <option>Zona Sur</option>
+          <option>Invernadero A</option>
+          <option>Parcela Oeste</option>
+        </select>
+        <select class="filter-select">
+          <option>Últimos 7 días</option>
+          <option>Últimos 30 días</option>
+          <option>Este mes</option>
+          <option>Personalizado</option>
+        </select>
+        <select class="filter-select">
+          <option>Todos los tipos</option>
+          <option>Manual</option>
+          <option>Programado</option>
+          <option>Umbral auto.</option>
+        </select>
+      </div>
+      <div style="margin-bottom:.75rem">
+        <div class="chart-wrap">
+          <div class="chart-title">Volumen de riego — últimos 7 días (litros)</div>
+          <canvas id="histChart" height="120"></canvas>
+        </div>
+      </div>
+      <div class="event-list" id="eventList"></div>
+    </div>
+
+    <!-- ===== CONFIG PAGE ===== -->
+    <div class="page" id="page-config">
+
+      <!-- Farm profile -->
+      <div class="settings-section">
+        <div class="settings-header">Perfil del campo</div>
+        <div class="settings-body">
+          <div class="settings-row">
+            <div><div class="settings-label">Nombre del campo</div></div>
+            <input class="settings-input" value="Campo San Ignacio" />
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Ubicación</div></div>
+            <input class="settings-input" value="Hermosillo, Sonora" />
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Estado del broker</div>
+              <div class="settings-sub">MQTT HiveMQ Cloud</div>
+            </div>
+            <div id="connStatusFull" class="tag gray">Desconectado</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MQTT Config -->
+      <div class="settings-section">
+        <div class="settings-header">Broker MQTT</div>
+        <div class="settings-body">
+          <div class="settings-row">
+            <div><div class="settings-label">Broker URL</div><div class="settings-sub">WebSocket seguro</div></div>
+            <input class="settings-input" id="mqttUrl" placeholder="wss://xxxxx.hivemq.cloud:8884/mqtt" />
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Usuario</div></div>
+            <input class="settings-input" id="mqttUser" placeholder="usuario" />
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Contraseña</div></div>
+            <input class="settings-input pw" id="mqttPass" type="password" placeholder="••••••••" />
+          </div>
+          <div style="display:flex;gap:.75rem;margin-top:.75rem">
+            <button class="btn-primary" onclick="fakeConnect()">Conectar</button>
+            <button class="btn-secondary" onclick="fakeDisconnect()">Desconectar</button>
+            <button class="btn-secondary" onclick="fakeTest()">Probar conexión</button>
+          </div>
+          <div class="conn-log" id="connLog">
+            <div class="conn-log-entry info">-- Log de conexión --</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="settings-section">
+        <div class="settings-header">Notificaciones</div>
+        <div class="settings-body">
+          <div class="notif-toggle">
+            <div><div class="notif-label">Alerta de humedad baja</div><div class="notif-sub">Cuando la humedad baje del umbral</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="notif-toggle">
+            <div><div class="notif-label">Lluvia detectada</div><div class="notif-sub">Suspende riego automáticamente</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="notif-toggle">
+            <div><div class="notif-label">Sistema offline</div><div class="notif-sub">Cuando el gateway pierde conexión</div></div>
+            <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="notif-toggle">
+            <div><div class="notif-label">SIM datos bajos</div><div class="notif-sub">Cuando quede menos del 20%</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIM Config -->
+      <div class="settings-section">
+        <div class="settings-header">SIM & Conectividad</div>
+        <div class="settings-body">
+          <div class="settings-row">
+            <div><div class="settings-label">Operadora</div></div>
+            <input class="settings-input" value="Telcel" />
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Límite del plan</div></div>
+            <input class="settings-input" value="1024" type="number" style="width:100px" /> <span style="color:var(--text3);font-size:13px;margin-left:8px">MB</span>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Día de corte</div></div>
+            <input class="settings-input" value="1" type="number" min="1" max="31" style="width:80px" />
+          </div>
+          <div class="sim-full-stats">
+            <div class="sim-stat">
+              <div class="sim-stat-val">234</div>
+              <div class="sim-stat-lbl">MB usados</div>
+            </div>
+            <div class="sim-stat">
+              <div class="sim-stat-val" style="color:var(--em)">790</div>
+              <div class="sim-stat-lbl">MB restantes</div>
+            </div>
+            <div class="sim-stat">
+              <div class="sim-stat-val">3.2</div>
+              <div class="sim-stat-lbl">MB/día prom.</div>
+            </div>
+          </div>
+          <div class="stat-bar" style="margin:.25rem 0 .75rem"><div class="stat-bar-fill" style="width:23%;background:var(--em)"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:.875rem">
+            <span>234 MB / 1024 MB usados</span>
+            <span>~246 días restantes est.</span>
+          </div>
+          <div class="chart-wrap" style="padding:.75rem">
+            <div class="chart-title">Consumo últimos 7 días (MB/día)</div>
+            <canvas id="simChart" height="100"></canvas>
+          </div>
+          <div style="display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;background:var(--bg2);border-radius:var(--r);font-size:12px;color:var(--text3);margin-top:.25rem">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Este sistema consume aprox. 2–5 MB/día con MQTT
+          </div>
+          <div style="margin-top:.875rem;display:flex;gap:.75rem;align-items:center">
+            <div class="settings-label" style="font-size:13px">Alertar cuando quede menos de</div>
+            <input class="settings-input" value="20" type="number" style="width:70px" />
+            <span style="color:var(--text3);font-size:13px">%</span>
+            <label class="toggle" style="margin-left:auto"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div style="margin-top:.875rem">
+            <button class="btn-secondary" onclick="fakeSync()">↻ Actualizar saldo</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /config -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-items">
+    <div class="mobile-nav-item active" onclick="showPage('dashboard',this)" id="mnav-dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="mobile-nav-item" onclick="showPage('zonas',this)" id="mnav-zonas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 4 6 4 10c0 5 8 12 8 12s8-7 8-12c0-4-4-8-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+      Zonas
+    </div>
+    <div class="mobile-nav-item" onclick="showPage('historial',this)" id="mnav-historial">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Historial
+    </div>
+    <div class="mobile-nav-item" onclick="showPage('config',this)" id="mnav-config">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Config
+    </div>
+  </div>
+</nav>
+
+<!-- ZONE DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="zoneDrawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-title" id="drawerTitle">Zona Norte</div>
+      <div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace" id="drawerSub">Sensor capacitivo · ESP32</div>
+    </div>
+    <div class="drawer-close" onclick="closeDrawer()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-section">
+      <div class="drawer-section-title">Humedad — últimas 24 horas</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="zoneChart" height="130"></canvas>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">Control manual</div>
+      <div class="manual-btns">
+        <button class="btn-on" onclick="cmdValve('abrir')">⬤ Encender riego</button>
+        <button class="btn-off" onclick="cmdValve('cerrar')">◉ Apagar riego</button>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">Programación semanal</div>
+      <div id="scheduleList"></div>
+      <button class="btn-secondary" style="width:100%;margin-top:.5rem" onclick="alert('Agregar horario — disponible en versión completa')">+ Agregar horario</button>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">Umbral de humedad</div>
+      <div class="threshold-row">
+        <span class="threshold-label">Activar riego cuando humedad baje de</span>
+        <span class="threshold-val" id="threshVal">30%</span>
+      </div>
+      <div style="padding:.625rem .875rem;background:var(--bg3);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r)">
+        <input type="range" id="threshSlider" min="10" max="60" step="1" value="30" style="width:100%" oninput="document.getElementById('threshVal').textContent=this.value+'%'">
+      </div>
+    </div>
+    <div class="divider"></div>
+    <button class="btn-danger" style="width:100%">Eliminar zona</button>
+  </div>
+</div>
+
+<script>
+// ---- DATA ----
+const zones = [
+  {id:'z1',name:'Zona Norte',humedad:72,status:'riego',next:'18:30',toggle:true,updated:'hace 2 min',thresh:30,schedules:[{day:'Lun, Mié, Vie',time:'06:00',dur:'25 min'},{day:'Mar, Jue',time:'18:30',dur:'20 min'}]},
+  {id:'z2',name:'Zona Sur',humedad:45,status:'prog',next:'20:00',toggle:false,updated:'hace 5 min',thresh:35,schedules:[{day:'Todos los días',time:'07:00',dur:'30 min'}]},
+  {id:'z3',name:'Invernadero A',humedad:81,status:'inactivo',next:'06:00',toggle:true,updated:'hace 1 min',thresh:40,schedules:[{day:'Lun–Vie',time:'06:30',dur:'15 min'}]},
+  {id:'z4',name:'Parcela Oeste',humedad:28,status:'riego',next:'09:00',toggle:true,updated:'hace 8 min',thresh:25,schedules:[{day:'Mar, Sáb',time:'09:00',dur:'40 min'}]},
+];
+
+const events = [
+  {zone:'Zona Norte',type:'manual',start:'Hoy 14:22',dur:'18 min',vol:'54L'},
+  {zone:'Parcela Oeste',type:'auto',start:'Hoy 09:00',dur:'40 min',vol:'120L'},
+  {zone:'Zona Sur',type:'sched',start:'Hoy 07:00',dur:'30 min',vol:'90L'},
+  {zone:'Invernadero A',type:'sched',start:'Hoy 06:30',dur:'15 min',vol:'45L'},
+  {zone:'Zona Norte',type:'sched',start:'Ayer 18:30',dur:'20 min',vol:'60L'},
+  {zone:'Zona Sur',type:'auto',start:'Ayer 16:45',dur:'25 min',vol:'75L'},
+  {zone:'Parcela Oeste',type:'manual',start:'Ayer 10:12',dur:'12 min',vol:'36L'},
+  {zone:'Zona Norte',type:'sched',start:'Ayer 06:00',dur:'25 min',vol:'75L'},
+  {zone:'Invernadero A',type:'sched',start:'Hace 2 días',dur:'15 min',vol:'45L'},
+  {zone:'Zona Sur',type:'sched',start:'Hace 2 días',dur:'30 min',vol:'90L'},
+];
+
+// ---- GAUGE SVG ----
+const CIRC = 2 * Math.PI * 26;
+function gaugeColor(v){return v>60?'#22c55e':v>30?'#fbbf24':'#f87171'}
+function makeGauge(v){
+  const off = CIRC - (v/100)*CIRC;
+  return `<svg viewBox="0 0 64 64"><circle class="gauge-bg" cx="32" cy="32" r="26"/><circle class="gauge-fill" cx="32" cy="32" r="26" style="stroke:${gaugeColor(v)};stroke-dasharray:${CIRC};stroke-dashoffset:${off}"/></svg><div class="gauge-pct" style="color:${gaugeColor(v)}">${v}%</div>`;
+}
+
+// ---- RENDER ZONE CARD ----
+function zoneCard(z){
+  const cls = z.status==='riego'?'active-riego':z.status==='prog'?'active-prog':'';
+  const badge = z.status==='riego'?`<span class="status-badge riego"><span class="status-dot"></span>Regando</span>`:
+    z.status==='prog'?`<span class="status-badge prog"><span class="status-dot"></span>Programado</span>`:
+    `<span class="status-badge inactivo"><span class="status-dot"></span>Inactivo</span>`;
+  return `<div class="zone-card ${cls}" onclick="openDrawer('${z.id}')">
+    <div class="zone-card-top">
+      <div>
+        <div class="zone-name">${z.name}</div>
+        <div class="zone-updated">↻ ${z.updated}</div>
+      </div>
+      ${badge}
+    </div>
+    <div class="zone-card-mid">
+      <div class="gauge-wrap">${makeGauge(z.humedad)}</div>
+      <div class="zone-info">
+        <div style="font-size:13px;color:var(--text2)">Humedad del suelo</div>
+        <div style="margin-top:.25rem">
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:${z.humedad}%;background:${gaugeColor(z.humedad)}"></div></div>
+        </div>
+        <div class="zone-schedule" style="margin-top:.5rem">Próximo riego <span>${z.next}</span></div>
+      </div>
+    </div>
+    <div class="zone-card-bot">
+      <div style="font-size:12px;color:var(--text3)">Umbral: <span style="color:var(--text2)">${z.thresh}%</span></div>
+      <div class="toggle-wrap" onclick="event.stopPropagation()">
+        <label class="toggle">
+          <input type="checkbox" ${z.toggle?'checked':''} onchange="toggleZone('${z.id}',this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderZones(){
+  const html = zones.map(zoneCard).join('');
+  document.getElementById('zoneGrid').innerHTML = html;
+  document.getElementById('zoneGrid2').innerHTML = html;
+}
+
+// ---- RENDER EVENTS ----
+function renderEvents(){
+  const icons = {
+    manual:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>`,
+    sched:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    auto:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+  };
+  const labels = {manual:'Manual',sched:'Programado',auto:'Umbral auto.'};
+  document.getElementById('eventList').innerHTML = events.map(e=>`
+    <div class="event-row fade-in">
+      <div class="event-icon ${e.type}">${icons[e.type]}</div>
+      <div class="event-main">
+        <div class="event-title">${e.zone}</div>
+        <div class="event-meta">${e.start} · <span class="event-trigger ${e.type}">${labels[e.type]}</span></div>
+      </div>
+      <div class="event-stats">
+        <div class="event-duration">${e.dur}</div>
+        <div class="event-vol">${e.vol}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ---- CHARTS ----
+let histChartInst, simChartInst, zoneChartInst;
+function initHistChart(){
+  const ctx = document.getElementById('histChart');
+  if(!ctx) return;
+  if(histChartInst) histChartInst.destroy();
+  histChartInst = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],
+      datasets:[{label:'Litros',data:[420,380,510,290,460,330,180],backgroundColor:'#22c55e30',borderColor:'#22c55e',borderWidth:1.5,borderRadius:4}]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1e2e24'},ticks:{color:'#5a7060',font:{size:11}}},y:{grid:{color:'#1e2e24'},ticks:{color:'#5a7060',font:{size:11}}}}}
+  });
+}
+function initSimChart(){
+  const ctx = document.getElementById('simChart');
+  if(!ctx) return;
+  if(simChartInst) simChartInst.destroy();
+  simChartInst = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['L','M','X','J','V','S','D'],
+      datasets:[{data:[3.1,2.8,4.2,3.0,3.5,2.2,1.8],backgroundColor:'#38bdf820',borderColor:'#38bdf8',borderWidth:1.5,borderRadius:3}]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1e2e24'},ticks:{color:'#5a7060',font:{size:10}}},y:{grid:{color:'#1e2e24'},ticks:{color:'#5a7060',font:{size:10}}}}}
+  });
+}
+function initZoneChart(zId){
+  const ctx = document.getElementById('zoneChart');
+  if(!ctx) return;
+  if(zoneChartInst) zoneChartInst.destroy();
+  const baseH = zones.find(z=>z.id===zId)?.humedad || 60;
+  const hours = Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}:00`);
+  const data = Array.from({length:24},(_,i)=>Math.max(10,Math.min(99,baseH + Math.round((Math.random()-.45)*18) + Math.sin(i/4)*8)));
+  zoneChartInst = new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:hours,
+      datasets:[{data,borderColor:'#22c55e',borderWidth:1.5,pointRadius:0,tension:.4,fill:true,backgroundColor:'#22c55e12'}]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1e2e24'},ticks:{color:'#5a7060',font:{size:10},maxTicksLimit:8}},y:{min:0,max:100,grid:{color:'#1e2e24'},ticks:{color:'#5a7060',font:{size:10},callback:v=>v+'%'}}}}
+  });
+}
+
+// ---- DRAWER ----
+let currentZoneId = null;
+function openDrawer(zId){
+  currentZoneId = zId;
+  const z = zones.find(x=>x.id===zId);
+  document.getElementById('drawerTitle').textContent = z.name;
+  document.getElementById('drawerSub').textContent = `Humedad: ${z.humedad}% · Umbral: ${z.thresh}%`;
+  document.getElementById('threshSlider').value = z.thresh;
+  document.getElementById('threshVal').textContent = z.thresh+'%';
+  const sl = document.getElementById('scheduleList');
+  sl.innerHTML = z.schedules.map(s=>`<div class="schedule-item"><div><div class="sched-info">${s.day}</div><div class="sched-sub">${s.time} · ${s.dur}</div></div><button class="btn-del" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div>`).join('');
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('zoneDrawer').classList.add('open');
+  setTimeout(()=>initZoneChart(zId),100);
+}
+function closeDrawer(){
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('zoneDrawer').classList.remove('open');
+}
+
+// ---- NAVIGATION ----
+const pageTitles = {dashboard:'Dashboard',zonas:'Zonas',historial:'Historial',config:'Configuración'};
+function showPage(name, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item,.mobile-nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll(`[onclick*="'${name}'"]`).forEach(n=>n.classList.add('active'));
+  document.getElementById('topbarTitle').textContent = pageTitles[name]||name;
+  document.getElementById('mainContent').scrollTop = 0;
+  if(name==='historial'){setTimeout(initHistChart,100)}
+  if(name==='config'){setTimeout(initSimChart,100)}
+}
+
+// ---- TOGGLE ----
+function toggleZone(id,val){
+  const z = zones.find(x=>x.id===id);
+  if(z) z.toggle=val;
+}
+
+// ---- MQTT SIMULATE ----
+let connected = false;
+function setConnUI(on){
+  connected = on;
+  document.getElementById('sideConnDot').className='conn-dot'+(on?' on':'');
+  document.getElementById('mobileConnDot').className='conn-dot'+(on?' on':'');
+  document.getElementById('sideConnLabel').textContent=on?'Conectado':'Modo Demo';
+  document.getElementById('mobileConnLabel').textContent=on?'Online':'Demo';
+  const s = document.getElementById('connStatusFull');
+  s.className='tag '+(on?'green':'gray');
+  s.textContent=on?'Conectado':'Desconectado';
+  if(on) document.getElementById('demoBanner').style.display='none';
+}
+function addLog(msg,type='info'){
+  const log = document.getElementById('connLog');
+  const t = new Date().toLocaleTimeString('es-MX');
+  const d = document.createElement('div');
+  d.className='conn-log-entry '+type;
+  d.textContent=`[${t}] ${msg}`;
+  log.appendChild(d);
+  log.scrollTop=log.scrollHeight;
+}
+function fakeConnect(){
+  const url=document.getElementById('mqttUrl').value||'(sin URL)';
+  addLog(`Intentando conectar a ${url}...`,'info');
+  setTimeout(()=>{addLog('Conexión establecida. Subscrito a campo/+/#','ok');setConnUI(true);},1200);
+}
+function fakeDisconnect(){addLog('Desconectado del broker','err');setConnUI(false);}
+function fakeTest(){
+  addLog('Enviando ping...','info');
+  setTimeout(()=>addLog('Pong recibido — latencia 42ms','ok'),800);
+}
+function fakeSync(){
+  const el=document.getElementById('syncTime');
+  const t=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+  el.textContent=`Última sync: ${t}`;
+}
+function cmdValve(action){
+  const z=zones.find(x=>x.id===currentZoneId);
+  if(!z)return;
+  const topic=`campo/${currentZoneId}/valvula/cmd`;
+  const payload=JSON.stringify({accion:action});
+  alert(`Publicando en:\n${topic}\n\nPayload:\n${payload}\n\n${connected?'✓ Enviado al broker MQTT':'⚠ En modo demo — configura el broker'}`);
+}
+
+// ---- LIVE MOCK UPDATE ----
+function liveUpdate(){
+  zones.forEach(z=>{
+    z.humedad = Math.max(15,Math.min(95,z.humedad+(Math.random()>.6?1:-1)*Math.round(Math.random()*3)));
+    z.updated='hace '+Math.round(Math.random()*5+1)+' min';
+  });
+  const avg=Math.round(zones.reduce((s,z)=>s+z.humedad,0)/zones.length);
+  document.getElementById('statHumedad').textContent=avg+'%';
+  document.getElementById('humBar').style.width=avg+'%';
+  renderZones();
+}
+
+// ---- INIT ----
+renderZones();
+renderEvents();
+fakeSync();
+setConnUI(false);
+setInterval(liveUpdate,8000);
+setInterval(fakeSync,60000);
+</script>
+</body>
+</html>
