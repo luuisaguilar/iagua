@@ -47,4 +47,7 @@ The system uses a hierarchical MQTT topic structure:
 
 ---
 
+## 📂 Project Orchestration
+Detailed project planning across different fronts (Strategic, Technical, UX, etc.) can be found in the [ORCHESTRACION.md](file:///c:/Users/Usuario/Desktop/iagua/ORCHESTRACION.md) file.
+
 For detailed pinouts and technical architecture, please refer to [TECHNICAL_DOCS.md](file:///c:/Users/Usuario/Desktop/iagua/TECHNICAL_DOCS.md).
