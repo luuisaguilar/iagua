@@ -2,7 +2,7 @@
 
 **iAgua** is a professional-grade smart irrigation solution designed for agricultural environments where standard WiFi connectivity is unavailable. Using ESP32 microcontrollers and cellular technology (2G/4G), it allows farmers to monitor soil moisture and control irrigation valves remotely from any device.
 
-![iAgua Dashboard](file:///c:/Users/Usuario/Desktop/iagua/iagua.html)
+[Open the iAgua Dashboard](iagua.html)
 
 ## 🌟 Features
 
@@ -48,6 +48,6 @@ The system uses a hierarchical MQTT topic structure:
 ---
 
 ## 📂 Project Orchestration
-Detailed project planning across different fronts (Strategic, Technical, UX, etc.) can be found in the [ORCHESTRACION.md](file:///c:/Users/Usuario/Desktop/iagua/ORCHESTRACION.md) file.
+Detailed project planning across different fronts (Strategic, Technical, UX, etc.) can be found in the [ORCHESTRACION.md](ORCHESTRACION.md) file.
 
-For detailed pinouts and technical architecture, please refer to [TECHNICAL_DOCS.md](file:///c:/Users/Usuario/Desktop/iagua/TECHNICAL_DOCS.md).
+For detailed pinouts and technical architecture, please refer to [TECHNICAL_DOCS.md](TECHNICAL_DOCS.md).

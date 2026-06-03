@@ -1,0 +1,32 @@
+# Secrets / local config
+.env
+.env.*
+*.local
+
+# Build outputs / caches
+dist/
+build/
+.next/
+.vite/
+.cache/
+
+# Dependencies / tool state
+node_modules/
+venv/
+.venv/
+__pycache__/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Firmware/IDE generated artifacts
+*.bin
+*.elf
+*.hex
+*.map
+
+# Local worktrees
+.worktrees/
